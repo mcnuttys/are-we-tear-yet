@@ -1,0 +1,512 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  /* no scrollbars */
+  background: #2b221d;
+}
+
+#game {
+  display: block;
+  /* canvas is inline by default, which leaves a gap under it */
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  touch-action: none;
+  /* drags tear paper instead of scrolling/zooming */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#ui {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  color: #ddd;
+  font: 14px sans-serif;
+  pointer-events: none;
+  /* clicks pass through to the canvas... */
+}
+
+#ui>* {
+  pointer-events: auto;
+  /* ...except on actual buttons/inputs inside it */
+}
+
+#menu {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: min(320px, 100vw - 72px);
+  padding: 36px;
+
+  background: rgba(30, 20, 15, 0.92);
+  color: #f3e6d0;
+  text-align: center;
+}
+
+#menu,
+#shade {
+  transition: opacity 0.25s, visibility 0.25s;
+}
+
+#menu[hidden],
+#menu[hidden]+#shade {
+  display: block;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#shade {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* keep these above the tint */
+#menu {
+  z-index: 2;
+}
+
+#menu::before {
+  content: "";
+  position: absolute;
+  inset: -36px;
+  border: 60px solid transparent;
+  border-image: url("images/garland-party.webp") 230 stretch;
+  pointer-events: none;
+}
+
+#menu h1 {
+  margin: 0 0 24px;
+  font: bold min(38px, 8.8vw)/1.1 "Mountains of Christmas", cursive;
+  text-shadow: 0 2px 6px #000;
+}
+
+#menu-button {
+  vertical-align: top;
+  position: relative;
+  z-index: 2;
+  height: 36px;
+  padding: 0 14px;
+  border: 2px solid #f3e6d0;
+  border-radius: 18px;
+  background: rgba(30, 20, 15, 0.8);
+  color: #f3e6d0;
+  font: bold 14px sans-serif;
+  cursor: pointer;
+}
+
+#room {
+  vertical-align: top;
+  position: relative;
+  z-index: 2;
+  height: 36px;
+  border: 0;
+  background: none;
+  color: #f3e6d0;
+  font: bold 14px sans-serif;
+  text-shadow: 0 1px 2px #000;
+  cursor: pointer;
+}
+
+#menu #close,
+#menu #gear {
+  position: absolute;
+  top: -18px;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 2px solid #f3e6d0;
+  border-radius: 50%;
+  font-size: 22px;
+  line-height: 1;
+}
+
+#menu #close {
+  right: -18px;
+}
+
+#menu #gear {
+  left: -18px;
+}
+
+#menu button,
+#menu input {
+  box-sizing: border-box;
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  font: bold 16px sans-serif;
+}
+
+#menu button {
+  padding: 0 16px;
+  background: #c8102e;
+  color: #fff;
+  cursor: pointer;
+}
+
+/* big screens: bigger menu */
+@media (min-width: 900px) and (min-height: 600px) {
+  #menu {
+    transform: translate(-50%, -50%) scale(1.6);
+  }
+}
+
+#host {
+  width: 100%;
+}
+
+#join-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+#code {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+#status:not(:empty) {
+  margin-top: 12px;
+}
+
+#spinner {
+  display: none;
+  width: 36px;
+  height: 36px;
+  margin: 0 auto;
+  border: 4px solid rgba(243, 230, 208, 0.25);
+  border-top-color: #f3e6d0;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#leave {
+  display: none;
+  margin: 16px auto 0;
+}
+
+#menu.room #leave {
+  display: block;
+}
+
+/* what shows in each state */
+#menu.connecting #spinner {
+  display: block;
+}
+
+#menu.connecting #pick,
+#menu.room #pick {
+  display: none;
+}
+
+
+#credits {
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+  color: #aaa;
+  font: 12px sans-serif;
+}
+
+#progress {
+  position: fixed;
+  top: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(240px, 60vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+#layer {
+  color: #f3e6d0;
+  font: 32px/1.1 "Great Vibes", cursive;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px #000;
+}
+
+#bar {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 24px;
+  border: 2px solid #f3e6d0;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+#fill {
+  width: 0;
+  height: 100%;
+  background: repeating-linear-gradient(45deg, #c8102e 0 10px, #f3e6d0 10px 14px, #1e7a3c 14px 24px, #f3e6d0 24px 28px) 0 0 / 240px 100%;
+  transition: width 0.15s;
+}
+
+#percent {
+  position: absolute;
+  inset: 0;
+  color: #fff;
+  font: bold 13px/20px sans-serif;
+  text-align: center;
+  text-shadow: 0 1px 2px #000;
+}
+
+/* phone held upright: lots of room above the present */
+@media (orientation: portrait) {
+  #progress {
+    top: 14vh;
+  }
+}
+
+/* phone on its side: hardly any room, so one slim row */
+@media (max-height: 500px) {
+  #progress {
+    top: 6px;
+    flex-direction: row;
+    gap: 10px;
+    width: auto;
+  }
+
+  #layer {
+    font-size: 22px;
+  }
+
+  #bar {
+    width: 120px;
+    height: 18px;
+  }
+
+  #percent {
+    font-size: 11px;
+    line-height: 14px;
+  }
+}
+
+#score {
+  position: fixed;
+  top: 14px;
+  right: 10px;
+  color: #ffd24a;
+  font: bold 18px sans-serif;
+  pointer-events: none;
+}
+
+#fps {
+  position: fixed;
+  right: 10px;
+  bottom: 30px;
+  color: #aaa;
+  font: 12px sans-serif;
+  pointer-events: none;
+}
+
+#settings {
+  display: none;
+  font: bold 16px sans-serif;
+}
+
+#settings label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 36px;
+}
+
+#settings input {
+  height: 20px;
+  margin: 0;
+  accent-color: #c8102e;
+}
+
+#settings input[type="checkbox"] {
+  width: 20px;
+}
+
+#menu #volume {
+  width: 130px;
+}
+
+/* settings page: hide everything else in the menu */
+#menu.settings #settings {
+  display: block;
+}
+
+#menu.settings #pick,
+#menu.settings #spinner,
+#menu.settings #status,
+#menu.settings #leave {
+  display: none;
+}
+
+#progress[hidden],
+#ending[hidden] {
+  display: none;
+}
+
+#ending {
+  position: fixed;
+  top: 2vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, 86vw);
+  color: #f3e6d0;
+  font: 16px/1.5 Cinzel, Georgia, serif;
+  text-shadow: 0 1px 3px #000, 0 0 12px #000;
+  pointer-events: none;
+}
+
+#ending svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+#ending text {
+  fill: #ffd24a;
+  font: bold 46px Cinzel, Georgia, serif;
+}
+
+#stats div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 210, 74, 0.35);
+}
+
+#stats div:last-child {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+  border: 0;
+  color: #ffd24a;
+  font-size: 1.5em;
+}
+
+#again {
+  position: fixed;
+  top: calc(98vh - 44px);
+  left: 50%;
+  transform: translateX(-50%);
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #c8102e;
+  color: #fff;
+  font: bold 16px sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+@media (orientation: portrait) {
+  #ending {
+    top: 9vh;
+  }
+}
+
+@media (max-height: 500px) {
+  #ending {
+    width: 460px;
+    font-size: 13px;
+  }
+
+  #ending svg {
+    width: 60%;
+    margin: 0 auto;
+  }
+
+  #stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+  }
+
+  #again {
+    left: 85%;
+  }
+}
+
+#layers {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  margin-bottom: 14px;
+  border: 0;
+  border-radius: 8px;
+  font: bold 16px sans-serif;
+  text-align: center;
+}
+
+#ending {
+  animation: appear 1.5s 1s backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+#stats div {
+  animation: appear 0.8s backwards;
+}
+
+#stats div:nth-child(1) {
+  animation-delay: 2s;
+}
+
+#stats div:nth-child(2) {
+  animation-delay: 2.4s;
+}
+
+#stats div:nth-child(3) {
+  animation-delay: 2.8s;
+}
+
+#stats div:nth-child(4) {
+  animation-delay: 3.2s;
+}
+
+#stats div:nth-child(5) {
+  animation-delay: 3.6s;
+}
+
+#stats div:nth-child(6) {
+  animation-delay: 4s;
+}
+
+#stats div:nth-child(7) {
+  animation-delay: 4.4s;
+}
+
+#stats div:nth-child(8) {
+  animation-delay: 4.8s;
+}
+
+#stats div:nth-child(9) {
+  animation-delay: 6.5s;
+}

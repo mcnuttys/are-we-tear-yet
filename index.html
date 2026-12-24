@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<!-- stops phones zooming on double-tap / pinch -->
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>Are we Tear Yet?</title>
+	<link rel="icon"
+		href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link
+		href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Great+Vibes&family=Mountains+of+Christmas:wght@700&display=swap"
+		rel="stylesheet">
+
+	<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+	<canvas id="game"></canvas>
+
+	<!-- overlay for buttons/room codes later (multiplayer) -->
+	<div id="ui">
+
+		<button id="menu-button">Menu</button>
+		<button id="room"></button>
+		<div id="menu">
+			<button id="close" aria-label="Close">&times;</button>
+			<button id="gear" aria-label="Settings">&#9881;&#xFE0E;</button>
+			<h1>Are we Tear Yet?</h1>
+			<div id="pick">
+				<select id="layers">
+					<option value="5">5 layers</option>
+					<option value="15">15 layers</option>
+					<option value="50">50 layers</option>
+					<option value="100">100 layers</option>
+				</select>
+				<button id="host">Host a room</button>
+				<div id="join-row">
+					<input id="code" placeholder="CODE" maxlength="4">
+					<button id="join">Join</button>
+				</div>
+			</div>
+			<div id="spinner"></div>
+			<div id="status"></div>
+			<button id="leave">Leave room</button>
+			<div id="settings">
+				<label>Volume <input id="volume" type="range" min="0" max="1" step="0.05"></label>
+				<label>Screen shake <input id="shake" type="checkbox"></label>
+				<label>Vibration <input id="buzz" type="checkbox"></label>
+			</div>
+		</div>
+		<div id="shade"></div>
+
+		<div id="progress">
+			<div id="layer">Layer 1</div>
+			<div id="bar">
+				<div id="fill"></div>
+				<div id="percent">0%</div>
+			</div>
+		</div>
+		<div id="ending" hidden>
+			<svg viewBox="0 0 500 125">
+				<path id="arch" d="M 20 118 Q 250 -5 480 118" fill="none" />
+				<text text-anchor="middle">
+					<textPath href="#arch" startOffset="50%">Congratulations!</textPath>
+				</text>
+			</svg>
+			<div id="stats">
+				<div>Time taken <b id="stat-time"></b></div>
+				<div>Paper torn <b id="stat-torn"></b></div>
+				<div>Ribbon pulled <b id="stat-ribbon"></b></div>
+				<div>Balls thrown <b id="stat-thrown"></b></div>
+				<div>Balls trashed <b id="stat-trashed"></b></div>
+				<div>People Smacked <b id="stat-hits"></b></div>
+				<div>Times Smacked <b id="stat-smacked"></b></div>
+				<div>Total Smacks <b id="stat-smacks"></b></div>
+				<div>Result <b id="earnings">$1.00</b></div>
+			</div>
+			<button id="again">Wrap it again</button>
+		</div>
+		<div id="score" hidden>0 points</div>
+		<div id="fps"></div>
+	</div>
+
+	<!-- new tab, so opening it doesn't leave the room -->
+	<a id="credits" href="credits.html" target="_blank">Credits</a>
+
+	<script type="module" src="js/main.js"></script>
+</body>
+
+</html>
